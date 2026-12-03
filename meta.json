@@ -1,0 +1,20 @@
+{
+  "title": "Chemistry Demo Library",
+  "author": "Dr. Dan (ItsDrDan)",
+  "course": "All courses",
+  "description": "Every interactive lab and simulation from the study games, lecture videos and class demo videos.",
+  "status": "working",
+  "display": false,
+  "kind": "not a study game: keep off the Study Hub and the FCC-Chem/tools catalog",
+  "provides": [
+    {
+      "what": "Every interactive lab and simulation, lecture video and class demo video in one filterable page",
+      "where": "data/ (built by tools/build_*.js)",
+      "use": "Add new labs and demos here"
+    },
+    {
+      "what": "Canvas embed helper (demos copy)",
+      "where": "embed.js"
+    }
+  ]
+}
