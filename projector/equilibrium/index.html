@@ -310,7 +310,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ORDER=[['ride','🎢 Ride Line'],['no2','N₂O₄ ⇌ NO₂'],['hi','H₂ + I₂ ⇌ HI'],['fescn','FeSCN²⁺ (blood-red)'],['hb','Hemoglobin + O₂'],['blood','Blood buffer']];
 const W0=440,H0=250,DRAW=1.3;           // a smaller box than the game, drawn bigger: larger particles on a projector
-let sys='no2',st=null,paused=false,speed=1,raf=0,last=0,lastSample=-1,status='',maxN=1;
+let sys='no2',st=null,paused=false,speed=1,raf=0,last=0,lastSample=-1,status='',maxN=1,dirty=true;
 try{const s=new URLSearchParams(location.search).get('sys');if(SYS[s]||s==='ride')sys=s;}catch(e){}
 const RIDEMODE=()=>sys==='ride';
 const LW=()=>RIDEMODE()?PW:SYS[sys].gas?W0+40:W0, LH=()=>RIDEMODE()?PH:H0;
@@ -413,7 +413,8 @@ function graph(){const ride=RIDEMODE(),cv=$('gr'),w=600,h=240,ctx=fit(cv,w,h),H=
 function loop(now){raf=requestAnimationFrame(loop);if(document.hidden)return;const dt=Math.min(0.05,(now-last)/1000)*speed;last=now;
  if(!paused&&dt>0){const ride=RIDEMODE();if(ride)rideTick(dt);else eqStep(st,dt);
   if(st.t-lastSample>=0.2||lastSample<0){lastSample=st.t;const c={};if(ride){c.q=st.xq;c.r=st.xr}else for(const k in SYS[sys].sp)c[k]=st.x[k]/st.V;st.hist.push({t:st.t,c});while(st.hist.length&&st.hist[0].t<st.t-30)st.hist.shift();readout();graph()}}
- draw()}
+ else if(paused&&dirty){readout();graph()}
+ dirty=false;draw()}
 function rideStress(k){
  if(k==='bus'){if(st.guests.length<130)rideAdd(st,20,'tour bus')}
  else if(k==='fire')rideAdd(st,-15,'fireworks');
@@ -442,6 +443,8 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textar
  else if(e.key==='r'||e.key==='R')document.querySelector('[data-r="E"]').click();
  else if(e.key==='f'||e.key==='F')$('fsBtn').click()});
 if(!document.documentElement.requestFullscreen)$('fsBtn').hidden=true;
+/* while paused, a new system, stress or reset still updates the counts and graph on the next frame (review 2026-12-18) */
+['click','input','keydown'].forEach(t=>document.addEventListener(t,()=>{dirty=true}));
 setup();last=performance.now();raf=requestAnimationFrame(loop);
 window.PROJECTOR={state:()=>RIDEMODE()?({sys,paused,speed,n:counts(),guests:st.guests.length,t:st.t,crew:st.crew,long:st.long,f:st.ema.f,r:st.ema.r})
  :({sys,paused,speed,n:Object.assign({},st.n),parts:st.parts.length,t:st.t,cat:st.cat,T:st.T,V:st.V})};
